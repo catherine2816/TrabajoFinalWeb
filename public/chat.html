@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AuraWeb — Chat de Soporte en Vivo</title>
+  <meta name="description" content="Chat de soporte en vivo de AuraWeb. Habla con nuestro equipo sobre ventas, soporte técnico, consultoría o diseño web."/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"/>
+  <link rel="stylesheet" href="/css/chat.css"/>
+</head>
+<body>
+
+<!-- ══ TOAST ════════════════════════════════════════════════════ -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- ══ LOGIN OVERLAY ════════════════════════════════════════════ -->
+<div id="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-orbs">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  </div>
+  <div class="login-card">
+
+    <!-- Brand header -->
+    <div class="login-brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">FYS<span>Web</span></div>
+        <div class="brand-tagline">Soporte en Vivo</div>
+      </div>
+    </div>
+
+    <h1 id="login-title">¡Hola! ¿En qué podemos ayudarte?</h1>
+    <p class="login-sub">Conéctate con nuestro equipo y resuelve tus dudas en tiempo real.</p>
+
+    <div class="form-group">
+      <label for="username-input">Tu nombre</label>
+      <input type="text" id="username-input" placeholder="Ej: Sofía, Carlos, Empresa XYZ…" maxlength="24" autocomplete="off" autofocus/>
+    </div>
+
+    <div class="form-group">
+      <label for="room-select">¿Sobre qué quieres hablar?</label>
+      <select id="room-select">
+        <option value="ventas">💼 Ventas — Cotizar una página web</option>
+        <option value="soporte">🛠️ Soporte Técnico — Ayuda con mi sitio</option>
+        <option value="consultoria">💡 Consultoría Web — Asesoría profesional</option>
+        <option value="diseno">🎨 Diseño — Diseño personalizado</option>
+      </select>
+    </div>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="notif-check" checked/>
+      <span class="toggle-slider"></span>
+      <span>Activar notificaciones y sonido</span>
+    </label>
+
+    <div id="login-error" class="login-error" role="alert"></div>
+    <button id="join-btn" class="btn-join" type="button">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Iniciar chat
+    </button>
+
+    <a href="/" class="login-back">← Volver a FYSWeb</a>
+  </div>
+</div>
+
+<!-- ══ CHAT APP ══════════════════════════════════════════════════ -->
+<div id="chat-app" aria-label="AuraWeb Chat de Soporte">
+
+  <!-- HEADER -->
+  <header id="chat-header">
+    <div class="header-left">
+      <a href="/" class="header-logo-link" title="Volver a FYSWeb">
+        <div class="header-logo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+      </a>
+      <div>
+        <div class="header-title">FYS<span class="grad-text">Web</span> Soporte</div>
+        <div class="header-sub">Chat en tiempo real</div>
+      </div>
+    </div>
+
+    <!-- Room tabs -->
+    <nav id="room-tabs" class="room-tabs" aria-label="Canales de soporte">
+      <button class="room-tab" data-room="ventas"     data-icon="💼">💼 Ventas</button>
+      <button class="room-tab" data-room="soporte"    data-icon="🛠️">🛠️ Soporte</button>
+      <button class="room-tab" data-room="consultoria" data-icon="💡">💡 Consultoría</button>
+      <button class="room-tab" data-room="diseno"     data-icon="🎨">🎨 Diseño</button>
+    </nav>
+
+    <div class="header-right">
+      <button id="search-toggle-btn" class="hdr-btn" title="Buscar mensajes">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <div id="online-badge"><span class="online-dot"></span><span id="online-count">0</span> en línea</div>
+      <button id="btn-leave" class="hdr-btn leave-btn" title="Salir del chat">Salir</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" aria-label="Usuarios conectados">
+    <div class="sidebar-hdr">
+      <span>👥 Equipo &amp; Clientes</span>
+      <span id="sidebar-count" class="sidebar-count-badge">0</span>
+    </div>
+    <ul id="users-list" aria-live="polite"></ul>
+
+    <!-- AuraWeb support card -->
+    <div class="sidebar-room-card" id="room-info-card">
+      <div class="room-card-icon" id="room-info-icon">💼</div>
+      <div>
+        <div class="room-card-name" id="room-info-name">Ventas</div>
+        <div class="room-card-desc" id="room-info-desc">Cotizar página web</div>
+      </div>
+    </div>
+
+    <!-- Quick links -->
+    <div class="sidebar-links">
+      <div class="sl-title">Accesos rápidos</div>
+      <a href="/#servicios" class="sl-link" target="_blank">🚀 Ver servicios</a>
+      <a href="/#portafolio" class="sl-link" target="_blank">🖼️ Portafolio</a>
+      <a href="/#contacto" class="sl-link" target="_blank">📩 Formulario</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="chat-main">
+
+    <!-- Search bar -->
+    <div id="search-bar" class="search-bar hidden">
+      <div class="search-inner">
+        <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Buscar en el historial de esta sala…"/>
+        <span id="search-count"></span>
+        <button id="search-close-btn">✕</button>
+      </div>
+    </div>
+
+    <!-- Load more (scroll infinito) -->
+    <div id="load-more-area" class="load-more-area hidden">
+      <button id="load-more-btn">⬆ Cargar mensajes anteriores</button>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages-container" role="log" aria-live="polite" aria-label="Mensajes del chat"></div>
+
+    <!-- Typing -->
+    <div id="typing-indicator" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Emoji picker -->
+    <div id="emoji-picker" class="emoji-picker hidden" role="dialog" aria-label="Selector de emojis">
+      <div class="emoji-picker-top">
+        <div id="emoji-cats" class="emoji-cats"></div>
+        <input type="text" id="emoji-search-input" placeholder="Buscar emoji…" class="emoji-search"/>
+      </div>
+      <div id="emoji-grid" class="emoji-grid"></div>
+    </div>
+
+    <!-- Input area -->
+    <div id="input-area">
+      <button id="emoji-toggle-btn" class="ia-btn" title="Emojis">😊</button>
+      <label class="ia-btn file-lbl" for="file-input" title="Compartir boceto o captura">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21.44 11.05L12.25 20.24a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66L9.41 17.41a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+      </label>
+      <input type="file" id="file-input" accept="image/*,.pdf,.doc,.docx,.txt,.zip,.fig,.sketch" hidden/>
+      <div class="msg-input-wrap">
+        <textarea id="message-input" placeholder="Escribe tu consulta… (Enter para enviar)" rows="1" maxlength="2000" aria-label="Mensaje"></textarea>
+      </div>
+      <button id="send-btn" class="send-btn" title="Enviar" aria-label="Enviar mensaje">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+
+  </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/chat.js"></script>
+</body>
+</html>
