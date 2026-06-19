@@ -1,4 +1,4 @@
-# AuraWeb - Venta de Páginas Web Premium & Software
+# FYSWeb - Venta de Páginas Web Premium & Software
 
 Este proyecto es una plataforma web profesional para la venta de servicios de diseño y desarrollo web, con un backend modular e interactivo en Node.js/Express y una interfaz moderna con modo oscuro, degradados púrpura/azul y glassmorphism.
 
